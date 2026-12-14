@@ -253,3 +253,70 @@ body.freaky .middle-picker button.selected {
   background: #ff8c1a;
   color: black;
 }
+
+/* ---- a layout that fits every phone, incl. the iPhone Duo ---------------------
+   The ring used to be position: fixed with the rule card pushed 20vh down, so on
+   a sideways phone the ring covered the card and swallowed taps on Change Rule.
+   Now #root is a column and everything (name box, ring, card, middle picker)
+   sits in the normal flow; the ring scales down on short screens. */
+:root { --ring-scale: 1; }
+@media (max-height: 640px) { :root { --ring-scale: 0.8; } }
+@media (max-height: 500px) { :root { --ring-scale: 0.6; } }
+
+body { height: 100dvh; }
+#root {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(8px, 2.5dvh, 24px);
+  padding: max(12px, env(safe-area-inset-top)) 12px 64px;
+}
+/* Centre the column when it fits, but scroll from the top when it doesn't
+   (justify-content: center would push the top out of reach). */
+#root::before,
+#root::after { content: ""; flex: 1 1 0; }
+#root > .title-container {
+  position: relative;
+  top: auto;
+  left: auto;
+  flex: none;
+  width: 100%;
+  height: calc(300px * var(--ring-scale));
+  margin: 0;
+}
+body.freaky .title-container { margin-top: 0; }
+.icons { transform: scale(var(--ring-scale)); }
+.title { font-size: calc(2rem * var(--ring-scale)); }
+.container { margin-top: 0; box-sizing: border-box; max-width: min(100%, 760px); }
+body.freaky .name-input { position: static; transform: none; flex: none; }
+.middle-picker { position: static; width: 100%; max-height: none; }
+
+@media (max-height: 500px) {
+  #root { gap: 8px; }
+  .container { padding: 14px 18px; }
+  .rule { font-size: 1.35rem; padding: 12px; margin-bottom: 12px; }
+}
+
+/* iPhone Duo unfolded and held wide: a book. The ring (and the name box) on the
+   left half, the rule card (and the host's middle picker) on the right. */
+html[data-duo="unfolded"][data-duo-orient="landscape"] { --ring-scale: 1; }
+html[data-duo="unfolded"][data-duo-orient="landscape"] #root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "name card" "ring card" "ring picker";
+  align-items: center;
+  column-gap: 40px;
+  padding: 16px 20px 64px;
+}
+html[data-duo="unfolded"][data-duo-orient="landscape"] #root::before,
+html[data-duo="unfolded"][data-duo-orient="landscape"] #root::after { display: none; }
+html[data-duo="unfolded"][data-duo-orient="landscape"] .name-input { grid-area: name; justify-self: center; }
+html[data-duo="unfolded"][data-duo-orient="landscape"] #root > .title-container { grid-area: ring; }
+html[data-duo="unfolded"][data-duo-orient="landscape"] .container { grid-area: card; }
+html[data-duo="unfolded"][data-duo-orient="landscape"] .middle-picker { grid-area: picker; }
